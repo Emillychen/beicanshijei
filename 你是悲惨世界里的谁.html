@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>你是《悲惨世界》里的谁？</title>
+    <style>
+        :root {
+            --bg: #1a1a1f;
+            --card: #24242b;
+            --text: #e0d6c8;
+            --accent: #c9a96e;
+            --accent2: #8b6f47;
+            --option-bg: #2e2e36;
+            --option-hover: #3a3a44;
+            --option-selected: #4a3f2f;
+            --border: #3d3d45;
+            --shadow: rgba(0,0,0,0.2);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Noto Serif SC", "Songti SC", "SimSun", "STSong", Georgia, serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            line-height: 1.8;
+        }
+        .container {
+            max-width: 680px;
+            width: 100%;
+            background: var(--card);
+            border-radius: 20px;
+            padding: 40px 36px;
+            box-shadow: 0 8px 40px var(--shadow);
+            min-height: 500px;
+            transition: all 0.3s;
+        }
+        .progress-wrap { margin-bottom: 28px; }
+        .progress-bar-outer {
+            background: var(--option-bg);
+            border-radius: 10px;
+            height: 6px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .progress-bar-inner {
+            background: var(--accent);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.4s;
+        }
+        .progress-text {
+            text-align: right;
+            font-size: 13px;
+            color: #999;
+            margin-top: 6px;
+            letter-spacing: 1px;
+        }
+        .page-title { text-align: center; margin-bottom: 30px; }
+        .page-title h1 {
+            font-size: 26px;
+            font-weight: 400;
+            color: var(--accent);
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+        .page-title .subtitle {
+            font-size: 14px;
+            color: #888;
+            letter-spacing: 1px;
+        }
+        .question-num {
+            font-size: 12px;
+            color: var(--accent2);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 12px;
+        }
+        .question-text {
+            font-size: 19px;
+            margin-bottom: 28px;
+            line-height: 1.9;
+            color: #eee;
+            font-weight: 400;
+        }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 15px 18px;
+            background: var(--option-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            letter-spacing: 0.5px;
+            line-height: 1.7;
+        }
+        .option-btn:hover {
+            background: var(--option-hover);
+            border-color: #555;
+            transform: translateX(2px);
+        }
+        .option-btn.selected {
+            background: var(--option-selected);
+            border-color: var(--accent);
+            color: #fff;
+            box-shadow: 0 0 0 1px var(--accent2);
+        }
+        .option-btn:active { transform: scale(0.98); }
+        .btn-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 14px;
+        }
+        .btn {
+            padding: 12px 28px;
+            border-radius: 25px;
+            font-size: 15px;
+            cursor: pointer;
+            font-family: inherit;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+            border: none;
+        }
+        .btn-prev {
+            background: transparent;
+            color: #999;
+            border: 1px solid #444;
+        }
+        .btn-prev:hover { color: #ccc; border-color: #777; }
+        .btn-next {
+            background: var(--accent);
+            color: #1a1a1f;
+            font-weight: 600;
+            flex: 1;
+        }
+        .btn-next:hover { background: #d4b87a; transform: translateY(-1px); }
+        .btn-next:disabled {
+            background: #555;
+            color: #999;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-restart {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 10px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+            margin-top: 20px;
+        }
+        .btn-restart:hover { background: rgba(201,169,110,0.1); }
+        .start-page { text-align: center; padding: 40px 0; }
+        .start-page .icon { font-size: 60px; margin-bottom: 20px; }
+        .start-page h1 {
+            font-size: 28px;
+            color: var(--accent);
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            font-weight: 400;
+        }
+        .start-page .desc {
+            color: #aaa;
+            font-size: 14px;
+            margin-bottom: 36px;
+            line-height: 2;
+        }
+        .btn-start {
+            padding: 16px 50px;
+            font-size: 17px;
+            background: var(--accent);
+            color: #1a1a1f;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: inherit;
+            letter-spacing: 2px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .btn-start:hover {
+            background: #d4b87a;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+        .result-page { text-align: center; }
+        .result-symbol { font-size: 50px; margin-bottom: 10px; }
+        .result-name {
+            font-size: 36px;
+            color: var(--accent);
+            letter-spacing: 4px;
+            margin-bottom: 6px;
+            font-weight: 400;
+        }
+        .result-verdict {
+            font-style: italic;
+            color: #bbb;
+            font-size: 16px;
+            margin-bottom: 28px;
+            letter-spacing: 1px;
+            line-height: 1.7;
+        }
+        .result-section {
+            text-align: left;
+            margin-bottom: 20px;
+            padding: 16px 20px;
+            background: var(--option-bg);
+            border-radius: 12px;
+            border-left: 3px solid var(--accent);
+        }
+        .result-section h3 {
+            font-size: 14px;
+            color: var(--accent);
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            font-weight: 400;
+            text-transform: uppercase;
+        }
+        .result-section p, .result-section ul {
+            font-size: 14px;
+            color: #ccc;
+            line-height: 1.9;
+        }
+        .result-section ul { list-style: none; padding-left: 0; }
+        .result-section ul li::before { content: "· "; color: var(--accent); }
+        .result-closing {
+            margin-top: 26px;
+            font-style: italic;
+            color: #d4b87a;
+            font-size: 16px;
+            letter-spacing: 1px;
+            line-height: 1.8;
+        }
+        .result-author-note {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(201,169,110,0.06);
+            border-radius: 12px;
+            text-align: left;
+            font-size: 14px;
+            color: #bbb;
+            line-height: 2;
+            border: 1px solid rgba(201,169,110,0.2);
+        }
+        .result-author-note::before {
+            content: "✉ 作者特别留言";
+            display: block;
+            font-size: 12px;
+            color: var(--accent);
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .hidden { display: none !important; }
+        @media (max-width: 600px) {
+            .container { padding: 24px 18px; border-radius: 14px; }
+            .question-text { font-size: 17px; }
+            .option-btn { font-size: 14px; padding: 13px 15px; }
+            .btn { font-size: 14px; padding: 10px 20px; }
+            .result-name { font-size: 28px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app"></div>
+
+    <script>
+        // ---------- 题目 ----------
+        const questions = [
+            {
+                id:1, type:"直觉题",
+                text:"如果要用一个词形容你的本质，你觉得最可能是？",
+                options:[
+                    {label:"A. 火 —— 热烈，想点燃什么，哪怕烧到自己", scores:{En:0.5, R:0.5}},
+                    {label:"B. 水 —— 看似柔软，但能穿透一切阻碍", scores:{F:0.5, Bi:0.5}},
+                    {label:"C. 铁 —— 硬，有自己雷打不动的一套规矩", scores:{J:0.5, R:0.5}},
+                    {label:"D. 风 —— 不太想被抓住，自由飘荡就好", scores:{Ga:0.5, Gr:0.5}},
+                    {label:"E. 酒 —— 越品越复杂，清醒与沉醉各占一半", scores:{Gr:0.5, E:0.5}}
+                ]
+            },
+            {
+                id:2, type:"奇幻脑洞",
+                text:"街上突然出现一道门，门上写着“走进去，你最大的遗憾将被修正”。你会？",
+                options:[
+                    {label:"A. 毫不犹豫推门进去，错了也要亲手改", scores:{En:0.5, M:0.5}},
+                    {label:"B. 站在门口犹豫很久，最后还是转身离开——过去就过去吧", scores:{R:0.5, F:0.5}},
+                    {label:"C. 先问问走过这道门的人，看看他们怎么样了再决定", scores:{C:0.5, M:0.5}},
+                    {label:"D. 把门的事忘掉，继续走自己的路，不想回头", scores:{Ga:0.5, Th:0.5}},
+                    {label:"E. 不进门，但守在门口提醒后来者里面有什么", scores:{Bi:0.5, E:0.5}}
+                ]
+            },
+            {
+                id:3, type:"社死现场",
+                text:"你在聚会上把一个人错认成另一个人，聊了半天才发现。更糟的是，对方全程都知道你认错了，却没拆穿。你的反应？",
+                options:[
+                    {label:"A. 诚恳道歉，并自嘲化解——“我这张脸盲算是没救了”", scores:{C:0.5, R:0.5}},
+                    {label:"B. 有点感激对方没拆穿，觉得这人挺温柔的", scores:{E:0.5, F:0.5}},
+                    {label:"C. 迅速找借口离开，之后很长一段时间不想再参加聚会", scores:{F:0.5, Gr:0.5}},
+                    {label:"D. 暗自记下这个人——沉得住气，不简单", scores:{Th:0.5, J:0.5}},
+                    {label:"E. “认错了又怎样，说明你长得像我某个朋友”", scores:{Ga:0.5, Th:0.5}}
+                ]
+            },
+            {
+                id:4, type:"反向测试",
+                text:"你最不能原谅哪一种人？",
+                options:[
+                    {label:"A. 背叛信任的人——给了真心却被利用", scores:{R:0.5, E:0.5}},
+                    {label:"B. 利用他人善良的人——把别人的好当成理所当然", scores:{Bi:0.5, F:0.5}},
+                    {label:"C. 固执到伤害别人还觉得自己正义的人", scores:{En:0.5, J:0.5}},
+                    {label:"D. 冷漠旁观、有能力帮忙却什么也不做的人", scores:{En:0.5, M:0.5}},
+                    {label:"E. 假装高尚、实则自私的人", scores:{Gr:0.5, Ga:0.5}}
+                ]
+            },
+            {
+                id:5, type:"深夜情绪",
+                text:"你更常被哪一种情绪击中，在深夜突然涌上来？",
+                options:[
+                    {label:"A. 愤怒 —— 对世界，对不公，对“凭什么”", scores:{En:0.5, Ga:0.5}},
+                    {label:"B. 温柔 —— 想起某个具体的人，想保护ta", scores:{R:0.5, Bi:0.5}},
+                    {label:"C. 虚无 —— 一切有意义吗？明天会更好吗？", scores:{Gr:0.5, M:0.5}},
+                    {label:"D. 愧疚 —— 觉得自己做得不够好，对不起谁", scores:{R:0.5, F:0.5}},
+                    {label:"E. 庆幸 —— 还好，今天又活过去了", scores:{C:0.5, Ga:0.5}}
+                ]
+            },
+            {
+                id:6, type:"社交人格",
+                text:"你的聊天记录或社交动态更接近哪一种画风？",
+                options:[
+                    {label:"A. 深夜发长文，过半小时又删掉", scores:{E:0.5, M:0.5}},
+                    {label:"B. 几乎不发，偶尔给别人点赞，存在感不高但一直在", scores:{F:0.5, C:0.5}},
+                    {label:"C. 转发各种观点和资讯，评论区是主战场", scores:{En:0.5, J:0.5}},
+                    {label:"D. 发猫发饭发天空，不想谈沉重的事", scores:{Ga:0.5, C:0.5}},
+                    {label:"E. 每一句都有梗，没人知道你真实的情绪", scores:{Gr:0.5, Th:0.5}}
+                ]
+            },
+            {
+                id:7, type:"道德困境",
+                text:"你在咖啡店角落里坐着，看到旁边一个陌生人把钱包忘在桌上走了。你打开钱包发现里面有厚厚一沓钱，没有联系方式。你会？",
+                options:[
+                    {label:"A. 交给店员，并留下自己的电话，确保失主能找回来", scores:{Bi:0.5, R:0.5}},
+                    {label:"B. 交给店员，但不会留联系方式——做到这一步就够了", scores:{R:0.5, C:0.5}},
+                    {label:"C. 在原地等一会儿，如果失主不回来再交给店员", scores:{M:0.5, E:0.5}},
+                    {label:"D. 抽出几张当作“麻烦费”，剩下的交给店员", scores:{Th:0.5, Ga:0.5}},
+                    {label:"E. 先看看周围有没有人注意到，再决定怎么处理", scores:{Gr:0.5, Th:0.5}}
+                ]
+            },
+            {
+                id:8, type:"末日生存",
+                text:"世界末日，你是幸存者小队的一员。资源极度紧缺。你主张怎么分配？",
+                options:[
+                    {label:"A. 按需分配，最弱的人先得到保护", scores:{Bi:0.5, En:0.5}},
+                    {label:"B. 按贡献分配，干多少活拿多少份", scores:{J:0.5, M:0.5}},
+                    {label:"C. 制定明确规则，所有人一视同仁，包括自己", scores:{J:0.5, En:0.5}},
+                    {label:"D. 先保证自己和亲近的人活下来，其余再说", scores:{Th:0.5, R:0.5}},
+                    {label:"E. 懒得争，分我一点就行，不够我再去捡", scores:{Ga:0.5, Gr:0.5}}
+                ]
+            },
+            {
+                id:9, type:"幽灵问题",
+                text:"你死后变成了幽灵，可以在人间完成最后一件事情。你会选择？",
+                options:[
+                    {label:"A. 去守护一个活着时来不及好好爱的人", scores:{E:0.5, R:0.5}},
+                    {label:"B. 去看一眼自己造成的某个结果——那件事后来到底怎么样了", scores:{J:0.5, Gr:0.5}},
+                    {label:"C. 去吓唬一个活着时不敢骂的人，吓完就走", scores:{Ga:0.5, Th:0.5}},
+                    {label:"D. 什么也不做，就飘着，看看这世界没了我是什么样子", scores:{Gr:0.5, F:0.5}},
+                    {label:"E. 找到某个特定的活人，在ta耳边说一句憋了一辈子的话", scores:{E:0.5, F:0.5}}
+                ]
+            },
+            {
+                id:10, type:"文学彩蛋",
+                text:"读《悲惨世界》时有一幕：主教对偷银器的冉阿让说“你忘记拿走了烛台”。这个故事让你想到什么？",
+                options:[
+                    {label:"A. 有人在我最低谷时，给了我一件能照亮余生的东西", scores:{R:0.5, Bi:0.5}},
+                    {label:"B. 这种善意太稀有了，稀有到让人想哭", scores:{F:0.5, E:0.5}},
+                    {label:"C. 烛台照亮的是脚下的路，前面的黑暗依然得自己走", scores:{R:0.5, Gr:0.5}},
+                    {label:"D. 它是一件证据，证明有人曾经相信过我", scores:{C:0.5, M:0.5}},
+                    {label:"E. 银器？值钱。烛台？可以熔了卖——开个玩笑", scores:{Th:0.5, Ga:0.5}}
+                ]
+            },
+            {
+                id:11, type:"时间旅行",
+                text:"你可以回到过去改变一件事，但改变之后，现在的你会消失（被新时间线的你取代）。你还会回去吗？",
+                options:[
+                    {label:"A. 会，毫不犹豫。现在的我消失了也没关系，只要那件事能被修正", scores:{En:0.5, R:0.5}},
+                    {label:"B. 会回去，但只做一个旁观者，不动任何东西", scores:{Gr:0.5, C:0.5}},
+                    {label:"C. 不会。现在的我虽然不完美，但这是我一点一点攒下来的", scores:{R:0.5, E:0.5}},
+                    {label:"D. 不会。过去的事成就了现在的我，改了就不是我了", scores:{J:0.5, F:0.5}},
+                    {label:"E. 看情况。如果能保证新时间线的我过得更好，就回去", scores:{M:0.5, Th:0.5}}
+                ]
+            },
+            {
+                id:12, type:"动物系",
+                text:"你觉得自己最像哪种动物？",
+                options:[
+                    {label:"A. 狮子 —— 保护欲强，有事真上，但有点独", scores:{R:0.5, En:0.5}},
+                    {label:"B. 猫 —— 独来独往，有自己的节奏，不太听话", scores:{Gr:0.5, C:0.5}},
+                    {label:"C. 马 —— 扛得住重，一直往前走，很少回头", scores:{F:0.5, J:0.5}},
+                    {label:"D. 狐狸 —— 聪明，总能找到出路，活得不错", scores:{Th:0.5, M:0.5}},
+                    {label:"E. 流浪狗 —— 看起来落魄，但咬起人来很疼，而且认准了就不走", scores:{E:0.5, Ga:0.5}}
+                ]
+            },
+            {
+                id:13, type:"愿望清单",
+                text:"如果上帝（或命运）答应实现你一个愿望。你会许什么？",
+                options:[
+                    {label:"A. 世界和平，不再有人受苦", scores:{En:0.5, Bi:0.5}},
+                    {label:"B. 我爱的人都平安健康，幸福到老", scores:{R:0.5, F:0.5}},
+                    {label:"C. 拥有保护自己和所爱之人的绝对力量", scores:{J:0.5, R:0.5}},
+                    {label:"D. 搞清楚所有我想不明白的事——真相，全部真相", scores:{Gr:0.5, M:0.5}},
+                    {label:"E. 足够花一辈子的钱，不用再看任何人脸色", scores:{Th:0.5, Ga:0.5}}
+                ]
+            },
+            {
+                id:14, type:"音乐/氛围感",
+                text:"如果给你一个全黑的空间，只能播放一首曲子的前奏，你会选哪首？",
+                options:[
+                    {label:"A. 管风琴，教堂感，缓慢升起——像有什么在召唤", scores:{Bi:0.5, J:0.5}},
+                    {label:"B. 大提琴独奏，低沉，像在讲一个很长的故事", scores:{R:0.5, F:0.5}},
+                    {label:"C. 鼓点先行，越来越密，像有什么大事要发生", scores:{En:0.5, M:0.5}},
+                    {label:"D. 街头手风琴，轻快，但仔细听有点悲伤", scores:{Ga:0.5, E:0.5}},
+                    {label:"E. 吉他一两个零碎的音符，之后是随意的哼唱", scores:{Gr:0.5, C:0.5}}
+                ]
+            },
+            {
+                id:15, type:"告别方式",
+                text:"你必须和一个人永远告别。你最可能选择的方式是？",
+                options:[
+                    {label:"A. 面对面说完所有想说的话，不给自己留遗憾", scores:{En:0.5, M:0.5}},
+                    {label:"B. 写一封长信，不一定会寄出去", scores:{E:0.5, R:0.5}},
+                    {label:"C. 默默地离开，不想让对方看见自己的不舍", scores:{F:0.5, C:0.5}},
+                    {label:"D. 用一件具体的事为这段关系划上句号——比如还掉对方送的东西", scores:{J:0.5, R:0.5}},
+                    {label:"E. 不告别。反正人生本来就是人来人往", scores:{Gr:0.5, Ga:0.5}}
+                ]
+            },
+            {
+                id:16, type:"街头偶遇",
+                text:"你在街上看到一个少年正在偷面包，被店主追着骂。你会？",
+                options:[
+                    {label:"A. 走过去帮少年付了面包钱，然后把面包给他", scores:{Bi:0.5, R:0.5}},
+                    {label:"B. 拦住店主，说别为难孩子，然后劝少年别再偷", scores:{R:0.5, M:0.5}},
+                    {label:"C. 心里一酸，但脚步没有停下", scores:{F:0.5, Gr:0.5}},
+                    {label:"D. 觉得偷东西就是不对，不管什么理由", scores:{J:0.5, En:0.5}},
+                    {label:"E. 看热闹，顺便判断一下这少年手法怎么样", scores:{Th:0.5, Ga:0.5}}
+                ]
+            },
+            {
+                id:17, type:"名言选择",
+                text:"以下哪句话最能击中现在的你？",
+                options:[
+                    {label:"A. “世界上最宽阔的是海洋，比海洋更宽阔的是天空，比天空更宽阔的是人的心灵。”", scores:{Bi:0.5, R:0.5}},
+                    {label:"B. “生命是废墟上的花朵。”", scores:{F:0.5, E:0.5}},
+                    {label:"C. “与其被规则拯救，不如按自己的意愿沉没。”", scores:{En:0.5, Gr:0.5}},
+                    {label:"D. “我笑，这样你就不会看见我哭。”", scores:{E:0.5, Ga:0.5}},
+                    {label:"E. “人生已经够苦了，来，喝酒。”", scores:{Gr:0.5, Th:0.5}}
+                ]
+            },
+            {
+                id:18, type:"镜子问题",
+                text:"如果有一面镜子，照出来的不是你的脸，而是“你最怕成为的样子”。你猜镜子里会是什么？",
+                options:[
+                    {label:"A. 一个伤害过别人、却再也无法弥补的人", scores:{R:0.5, F:0.5}},
+                    {label:"B. 一个麻木的、对任何事都无所谓的人", scores:{Gr:0.5, Th:0.5}},
+                    {label:"C. 一个被所有人抛弃、孤零零的人", scores:{E:0.5, F:0.5}},
+                    {label:"D. 一个曾经有机会改变什么、却什么都没做的人", scores:{M:0.5, En:0.5}},
+                    {label:"E. 一个为了活下去而变得面目全非的人", scores:{J:0.5, Ga:0.5}}
+                ]
+            },
+            {
+                id:19, type:"最后一句话",
+                text:"如果你知道这是自己说的最后一句话，你会说什么？",
+                options:[
+                    {label:"A. “别忘了我。”", scores:{E:0.5, M:0.5}},
+                    {label:"B. “对不起。”", scores:{R:0.5, F:0.5}},
+                    {label:"C. “谢谢。”", scores:{Bi:0.5, C:0.5}},
+                    {label:"D. “我尽力了。”", scores:{J:0.5, Gr:0.5}},
+                    {label:"E. “笑一个，别哭。”", scores:{Ga:0.5, En:0.5}}
+                ]
+            },
+            {
+                id:20, type:"收尾",
+                text:"测试结束后，你想对匹配到的角色说什么？",
+                options:[
+                    {label:"A. “辛苦了，你做得够好了。”", scores:{R:0.5, Bi:0.5}},
+                    {label:"B. “我不确定我能不能成为你，但我理解你。”", scores:{Gr:0.5, E:0.5}},
+                    {label:"C. “原来我是你？有意思，我回去翻翻原著。”", scores:{M:0.5, C:0.5}},
+                    {label:"D. “能不能换一个？”", scores:{Th:0.5, Ga:0.5}},
+                    {label:"E. “我就知道。”", scores:{J:0.5, En:0.5}}
+                ]
+            }
+        ];
+
+        // ---------- 角色结果（含完整文案） ----------
+        const characters = {
+            R: {
+                name:"冉阿让", symbol:"🕯️",
+                verdict:"“世界上最宽阔的是海洋，比海洋更宽阔的是天空，比天空更宽阔的是人的心灵。”",
+                subtitle:"银烛台 —— 一件被托付的信物，既是救赎的起点，也是传递光的容器。",
+                portrait:"你是一个被生活重击过的人，但你选择的回应方式是——变得更温柔。你身上有一种罕见的坚韧，那不是硬邦邦的不屈，而是被碾碎之后还能把自己拼回来、拼回来之后还能去爱别人的柔软。你未必觉得自己是个“好人”，你或许总在问自己“我做得够吗”，但你在关键时刻的抉择已经替你回答了。你习惯一个人扛，习惯把重担往自己肩上揽，偶尔也忘了——你值得被善待，不是因为你是完美的，而是因为你在不完美中选择了前行。",
+                light:"坚韧、慈悲、有强大的自省力、能为所爱之人付出一切。",
+                shadow:"过度自责、不擅长求助、有时候对自己的要求严苛到残忍。",
+                modern:"你可能是那个在朋友出事时第一个到的人，是那个加班到凌晨还帮同事改方案的人，是那个借出去的钱不好意思开口要的人。你的手机备忘录里存着很多想说的话，但最后一条都没发出去。你不太会喊累，但你的肩膀一直是绷着的。你最需要练习的技能，不是“怎么对别人更好”，而是“怎么对自己说没关系”。",
+                authorNote:"你总觉得自己做得还不够。但我想告诉你一个你可能会忽略的事实：那个被你帮助的人，那个在你沉默的守护里活下来的人，那个因为你的一点点善意而改变了轨迹的人——他们不会忘记你。你不是24601号囚犯，你是一个认真活着的人。把肩上的担子卸一卸吧，哪怕只是放下来歇一会儿，它不会跑掉的。这个世界上，有一些人是因为你，才愿意再相信一次。",
+                closing:"“你不是圣人，但你证明了一件事：人可以被命运打碎，也可以亲手把自己拼成光。”"
+            },
+            J: {
+                name:"沙威", symbol:"🪪",
+                verdict:"“法律是刻在石头上的，但人心不是。”",
+                subtitle:"一枚警徽 —— 既是荣誉也是枷锁，抛光的一面照见秩序，背面却藏着裂痕。",
+                portrait:"你有一个坚硬的外壳，里面装着一个非黑即白的世界。你信仰秩序，因为秩序让你感到安全——你知道线在哪里，你知道什么是对的、什么是错的，你不允许自己越界，也不理解为什么别人会越界。但你的内心深处藏着一个你自己都不太愿意面对的问题：万一那条线画错了呢？你不是没有感受，你只是用规则压住了所有的感受。你值得尊敬的地方在于，你是严肃地在对待自己的人生，不敷衍，不随便。",
+                light:"正直、忠诚、有不可动摇的原则、对职责全力以赴。",
+                shadow:"缺乏弹性、难以共情、当规则失效时容易陷入崩塌。",
+                modern:"你是那个把规则手册翻到卷边的人。你的电脑桌面整整齐齐，你从不迟到，你觉得“按规定办”是一句让人安心的话。你不太理解那些“差不多得了”的人，你在群里说话有时候显得太严肃，但其实你比谁都更在乎这件事能不能做好。你最怕的不是别人的反对，而是有一天你忽然发现——自己一直信的东西，可能没那么绝对。",
+                authorNote:"你并不是没有感情，你只是把感情锁在了一个叫“秩序”的盒子里，因为打开它太危险了。但那个盒子，迟早会被什么东西撬开——可能是一个人的善意，可能是一件让你无法再用规则解释的事。那时候你会很痛苦。但请相信，那种痛苦不是你的毁灭，它可能是你第一次真正活过来的时刻。你不是机器，你是人。人是可以矛盾的，是可以犯错的，是可以重新开始的。你的河，不需要那么直。",
+                closing:"“你的悲剧不在于太过刚硬，而在于你忘了——刚硬的东西，碎了就再也拼不回去。但或许，裂缝里会有光照进来。”"
+            },
+            F: {
+                name:"芳汀", symbol:"💇",
+                verdict:"“生命是废墟上的花朵。”",
+                subtitle:"一绺被剪下的长发 —— 卖掉的美丽，换不回的生活，以及某种被献祭却无人见证的圣洁。",
+                portrait:"你是一个把柔软给了别人、把苦涩留给自己的灵魂。你知道什么是牺牲，甚至可能已经习惯了牺牲。你有过很美的东西——也许是梦想，也许是一个人，也许只是对明天的期待——但它们被现实一点点碾碎了。你未必愿意让别人看到这一面，你可能在白天笑着说“没事”，却在深夜独自面对那些碎片的反光。你不是软弱的，恰恰相反，你承受了太多，承受本身就是一种惊人的力量。",
+                light:"温柔、深情、愿意为孩子或所爱之人付出一切、柔软中带着惊人的韧性。",
+                shadow:"容易自我牺牲到伤害自己的地步、不擅长为自己争取、积压太多痛苦。",
+                modern:"你是那个在所有人都走光之后还留在办公室里的人，是那个把一半工资寄回家的人，是那个别人问你“还好吗”时总是下意识说“还好”的人。你不知道自己的极限在哪里，因为你一直在把它往后推。你有时候会想：要是有人能替我撑一会儿就好了。但紧接着你就摇摇头，觉得这念头太奢侈了。你的坚强是真实的，但你的疲惫也是。",
+                authorNote:"亲爱的。你把自己的头发剪了、牙齿卖了、尊严碾碎了——去换一个你爱的人能活得好一点。你以为这些牺牲都是理所当然的，但我要告诉你：不是的。你的苦难不是你的错。你不需要为活着道歉，不需要为曾经信任过某个人而觉得自己蠢。你不是软弱的，你是被命运瞄准的靶子，但你一直在站着。如果没人对你说过这句话，那我来说：你辛苦了。你真的辛苦了。现在，试着对自己好一点，可以吗？",
+                closing:"“你的苦难不是你的错。你值得被温柔以待，哪怕命运还没有给你应得的温柔。”"
+            },
+            C: {
+                name:"珂赛特", symbol:"🐦",
+                verdict:"“从最深的井底，也能看到星星。”",
+                subtitle:"一只云雀 —— 在黑井里被掐住喉咙，但歌声迟早会找到天空。",
+                portrait:"你经历过一些黑暗的时光，但你没有让黑暗定义自己。你有一种天生的向上生长的本能——不是那种张扬的、要征服世界的力量，而是一种安静的、像植物一样缓慢但坚定地向着光的能力。你渴望被爱，也愿意去爱，但你的底色不是依赖，而是珍惜。你知道好日子来之不易，所以你不挥霍它。你或许看起来普通，但走近了会发现，你心里有一片很安静的花园。",
+                light:"纯真、韧性、懂得珍惜、能在爱中成长而不失自我。",
+                shadow:"偶尔回避冲突、可能过分依赖给予自己光明的人、对未来有隐隐的不安。",
+                modern:"你是那个搬家时会把旧物件一件件包好带走的人，是那个收到礼物时第一反应是“这太贵重了”的人，是那个在关系中容易把对方放在比自己更重要的位置的人。你有过一些苦日子，但你不怎么跟人提起。你慢慢学会了爱，但偶尔还是会怀疑自己值不值得被这么对待。你不是脆弱，你只是比大多数人更清楚——幸福是有可能被收回的。",
+                authorNote:"你曾经在黑暗中待得够久了，久到你差点以为整个世界就只有那口井。但你不是被谁“救”出来的公主——你是那个在井底每天给自己唱歌的人，你是那个听到脚步声就决定往光的方向走的人。你获得的爱不是施舍，是你应得的。你不需要对谁感恩戴德才能享受自己的人生。那只云雀，本来就属于天空。",
+                closing:"“你不是被拯救的公主，你是自己从井底一步步爬上来的。那束光是你应得的。”"
+            },
+            M: {
+                name:"马吕斯", symbol:"🧷",
+                verdict:"“热情是会灼伤自己的火，但没有火，夜晚就只是夜晚。”",
+                subtitle:"一枚掉落的纽扣 —— 关于一次笨拙的相遇、一封灼热的情书，和一个少年正在学怎么当一个大人。",
+                portrait:"你的胸腔里有一团火——可能是理想，可能是爱情，可能是某种你自己都说不清楚的、想让世界变好一点的冲动。你偶尔显得笨拙，有时候会在热血上头时做出冲动的决定，回过神之后才意识到忽略了身边的人，或是忽略了自己。但你最让人无法讨厌的地方在于，你是真诚的。你的热情不是表演，你的笨拙不是伪装。你正在成长，正在学习怎么在爱与理想之间找到平衡，这个过程本身就值得被看见。",
+                light:"热情、真诚、浪漫、有正义感、敢于投身自己相信的事。",
+                shadow:"冲动、偶尔忽略身边人的感受、在理想与现实间摇摆、需要时间成熟。",
+                modern:"你是那个在深夜跟朋友讨论“这个世界还能好吗”的人，是那个会把暗恋对象的朋友圈翻到底的人，是那个参加了一场游行之后热血沸腾写三千字小作文的人。你有时候会被说“想太多”，有时候会被说“太冲动”，但你身边的人都知道——你是真的在乎。你的成长不是变冷，而是学会在保持温度的同时控制火候。这需要时间，不急。",
+                authorNote:"年轻人。你做了一个让自己后来后悔的决定，你伤害过一个默默站在你身后的人你甚至都没察觉，你曾经以为革命就是街垒和旗帜，后来发现革命之后还有漫长的、琐碎的、平庸的日常。但你要知道——这些“后来”是你活下来的证明。不是所有热情的人都能活到“后来”。你活下来了，你还在爱，你还在想。你的父亲会为你骄傲的。那个被你忽略的人，或许早就原谅你了。现在，你也该原谅自己了。",
+                closing:"“年轻不是缺点。你的火会烧掉一些东西，但也会照亮一些东西。别急着冷却。”"
+            },
+            E: {
+                name:"爱潘妮", symbol:"🧥",
+                verdict:"“我笑，这样你就不会看见我哭。”",
+                subtitle:"一件被雨水浸透的外套 —— 给人披上时假装不冷，遮住的东西比挡住的雨更多。",
+                portrait:"你是一个在暗处默默守护的人。你可能爱过某个人——不一定是爱情，也可能是朋友、家人，或者某种你珍视的关系——而你把这份在意放在了心里很深很深的位置，甚至不会说出口。你有街头智慧，但骨子里是柔软的。你的坚强是装出来的，你的洒脱是练出来的，但它们已经长在你身上了，变成了你真实的一部分。你不需要被可怜，你只需要被理解。",
+                light:"深情、细腻、有惊人的共情力、愿意为所爱之人付出而不求回报。",
+                shadow:"自我牺牲倾向、不擅长表达需求、用笑和不在乎掩饰脆弱。",
+                modern:"你是那个在群里永远负责接梗的人，是那个在喜欢的人面前突然变得不像自己的人，是那个会偷偷记住朋友的喜好然后假装随口说“哦我记得你喜欢这个”的人。你的笑点很低，但哭点也很低，只是你从不当着人哭。你的手机相册里可能存着很多截图——聊天记录、某些瞬间、一些你不会再翻出来看但舍不得删的东西。你假装无所谓，但其实什么都放在心上。",
+                authorNote:"你在下雨的夜里帮人撑伞，然后告诉别人“我没淋到”。你把最后一块钱塞给别人，然后说“我不饿”。你守着一个人，守了很久，对方甚至不知道你站在那里。你以为自己只是个过客，是个配角，是收件人一栏里不会出现的名字。但你不是。你是有些人生命里唯一一个真正听懂过他们的人。你的爱不是单向的暗巷，它是一面镜子——照出那个人自己都不知道的柔软。你不是配角，你是另一个故事里绝对的主角。只是这个故事，你还没有写给自己看。",
+                closing:"“你不是配角。在你自己的人生里，你是那个淋着雨还帮别人撑伞的人。这把伞，值得被看见。”"
+            },
+            En: {
+                name:"安灼拉", symbol:"🚩",
+                verdict:"“与其被规则拯救，不如按自己的意愿沉没。”",
+                subtitle:"一面没有污渍的旗帜 —— 在倒下之前，代表某种从未被玷污的相信。",
+                portrait:"你是那种骨子里带着火焰的人。你相信这个世界可以更好，并且你愿意为此付出代价——这是你和大多数人的区别。大多数人只是想想，而你真的会上。你的信念像一把刀，锋利，纯粹，也因此有时显得不近人情。你可能不太擅长处理“儿女情长”之类的事，因为你的目光始终望着更远的地方。但请记住：你在为理想战斗的时候，身边那些人也在为你战斗。偶尔低头看看他们。",
+                light:"信念坚定、有领导力、纯粹的理想主义、敢为信仰牺牲。",
+                shadow:"不近人情、对人对己都过于严苛、可能忽略个体的温度。",
+                modern:"你是那个在别人说“算了”时说“不行”的人，是那个建群拉人组织活动的人，是那个在饭桌上把闲聊变成辩论赛的人。你不太理解为什么有人明明看到了问题却不动，也不太会安慰人——“别哭了，我们来做点实际的事”。你身边的人有时候觉得你太硬了，但他们遇到事的时候，第一个想到的也是你。因为你是那个真的会动的人。",
+                authorNote:"你是太阳。太阳不需要被所有人理解，它只需要发光。但你有没有想过——那些被你照耀的人，他们有时候也想给你挡一下太阳？他们不是要拉你后退，他们是想让你知道：你也被爱着，不是因为你有多正确，而是因为你这个人。你不是只有“革命者”这一个身份。你也是某个人的朋友，是另一些人的同伴。偶尔，允许自己不完美，允许自己也需要被照顾。这不丢人。街垒还在那里，你可以先喝一杯水，再去战斗。",
+                closing:"“你是革命的太阳，但太阳也需要知道——那些向日葵不只是追随光，它们也在长自己的根。”"
+            },
+            Gr: {
+                name:"格朗泰尔", symbol:"🍷",
+                verdict:"“人生已经够苦了，来，喝酒。”",
+                subtitle:"一只满到杯沿却不洒的酒瓶 —— 外表摇摇欲坠，内里什么都清楚。",
+                portrait:"你看透了很多东西，所以你不急着站队。你习惯用玩笑和酒把真实的自己藏起来，因为认真意味着可能受伤，相信意味着可能失望。你在人群里是最会讲笑话的那一个，但笑话讲完了，你通常是最后一个离开的人——不是因为留恋热闹，而是因为不想面对散场后的安静。但有趣的是，就是这样一个“什么都不信”的你，却陪着自己在乎的人和事走到了最后。你的怀疑主义之下，有着最深沉的深情。",
+                light:"清醒、幽默、不盲从、在关键时刻会做出令人意外的勇敢选择。",
+                shadow:"用犬儒保护自己、拖延行动、容易陷入虚无、回避真诚的表达。",
+                modern:"你是那个在群里说“无所谓都行”但实际上已经默默做了决定的人，是那个嘴上说“人类没救了”但转发求助信息最快的人。你的朋友圈看起来像个段子手，但你的日记本里全是哲学问题。你看不惯煽情，但你会在电影院里偷偷湿眼眶。你不太信“理想主义”这个词，但你的理想主义藏在你的怀疑底下，藏得那么深，以至于你自己都差点信了——你什么都不在乎。",
+                authorNote:"你说你不信。你不信主义，不信口号，不信“明天会更好”。但你在街垒上喝酒的时候，没有走。你陪着他——那个跟你完全相反的人，那个把“相信”写在脸上的人——你陪他走到了最后一刻。这说明什么？说明你不是不信，你是不敢信。因为一旦信了，就意味着你要对自己负责，要对这个世界负责。但你已经负责任了。你没有缺席。你的不在场证明，恰恰是你最深的在场。你的名字，是革命名单上最不像英雄的那个——但也是最让人忘不掉的那个。",
+                closing:"“你说你什么都不信，但你的存在本身就是一个悖论——你陪着你质疑的一切走到了终点。这不是软弱，这是另一种勇敢。”"
+            },
+            Bi: {
+                name:"米里哀主教", symbol:"🕎",
+                verdict:"“烛台不是礼物，是托付。”",
+                subtitle:"一对银烛台 —— 给出去了，就没有再拿回来。在另一个人桌上，照亮所有后来的夜晚。",
+                portrait:"你是一个少见的人——你相信善意本身的力量。不是那种天真的、没经历过黑暗的相信，而是知世故而不世故的慈悲。你不是不会愤怒，不是没有受过伤，但你选择了用慷慨回应吝啬，用信任回应背叛。你不觉得自己做了什么了不起的事，你觉得那是“理所应当的”。正是这种不以为意的善，才是真正的光。你身边有人在你的不经意间，已经被你改变了。",
+                light:"慈悲、慷慨、真正的良善、不标榜自己的好、能看见别人的可能性。",
+                shadow:"可能被利用、偶尔显得太过理想化、不太会保护自己的边界。",
+                modern:"你是那个让人住沙发的人，是那个朋友借钱时不问还款日期的人，是那个在别人骂某个人的时候轻轻说一句“他可能也有难处”的人。你的门总是开的，你的冰箱里总有能多煮一人的份。你不太说“我帮你”，但你一直都在做。你有时候会被辜负——但你不太提。不是不疼，而是你觉得值。你能在别人眼里已经“没救了”的人身上，看到别人看不到的那一点点光。",
+                authorNote:"你给出烛台的时候，没想过它会照亮谁。你只是觉得——人应该被再给一次机会。那个从你门下走出去的人，后来改变了很多人。而那些被改变的人，永远都不知道你的名字。这不是挺好吗？你不是圣人。你只是一个在自己的小角落默默相信善意的人。那些烛台现在不知道在谁手里，但光没有断过。你这一生不需要被多少人记住，有一个灵魂因为你的存在没有沉下去，就够了。你就已经赢了。",
+                closing:"“你给出烛台的时候没想过回报，但那个烛台会照亮一个人接下来全部的人生。你不是圣人，你只是愿意相信——人值得被再给一次机会。”"
+            },
+            Th: {
+                name:"德纳第", symbol:"📒",
+                verdict:"“这世界欠我的，我得自己拿回来。”",
+                subtitle:"一本永远不平的账本 —— 支出记得很详细，收入那栏永远对不上，墨水混着口水。",
+                portrait:"你不信任这个世界，所以你决定自己照顾自己。什么道德、什么情义，在你看来都是吃饱的人发明的奢侈品。你是实用主义者，是生存专家，你有街头智慧和一种让人哭笑不得的顽强生命力。你未必是“坏人”，你只是把“活下去”放在了所有原则之上。或许你自己也知道，你有点太精了，但你并不打算改——因为这是你被生活毒打之后学会的唯一活法。说实话，你身上有一种让人讨厌不起来的诚实。",
+                light:"生存能力强、机灵、不内耗、在极端环境下能活下来、偶尔有出人意料的幽默。",
+                shadow:"自私、贪婪、没有底线、把所有人都看成资源、内心贫瘠。",
+                modern:"你是那个能在任何社交场合嗅到商机的人，是那个在跳蚤市场淘到便宜货然后三倍价卖出去的达人，是那个在地铁上都在想“别人能从我身上赚什么钱、我能从别人身上赚什么钱”的经济学家。你的口头禅是“这不合成本”，但你偶尔——极其偶尔——会在某个深夜，掏一次钱，不说原因。然后第二天假装什么都没发生。",
+                authorNote:"你活下来了。在别人饿着肚子唱理想的时候，你吃饱了。在别人为主义送命的时候，你活到战后，还在开酒馆。你卑鄙、市侩、没有底线，但你活下来了。这个世界给你的太少了，所以你学会了从别人手里拿。我没有资格教育你，因为你经历过怎样的匮乏，只有你自己知道。但我想问一句：除了“活下来”之外，你有没有那么一个瞬间——哪怕一秒钟——觉得日子还可以是别的样子？不是因为别人给你了什么，而是因为你用不属于“生意”的方式，拥有了什么。你的账本上，或许缺的不是收入，而是某种无法用数字记的东西。试试看，哪怕只是一次。",
+                closing:"“你不是恶人，你只是被匮乏吓坏了。但你要知道——有些东西，不是从别人手里抢来的，才叫得到。有时候，松开手，反而能接住更多。”"
+            },
+            Ga: {
+                name:"伽弗洛什", symbol:"🔮",
+                verdict:"“我是一颗星，掉在街上的星。”",
+                subtitle:"一颗落在街头的玻璃弹珠 —— 滚进沟里仍然反光，被踩过也不会碎，孩子捡起来就能笑很久。",
+                portrait:"你是有生命力的。这种生命力不是那种要改变世界的宏大叙事，而是——在沟里也能唱歌，在雨里也能跳舞。你有街头教会你的机灵和幽默，你不太抱怨，因为你早就知道抱怨没用。你看到弱者会心软，但你不会表现出来，你只会用自己独一无二的方式默默帮一把。你可能习惯了一个人，也可能习惯了在群体里嘻嘻哈哈但内心独立。你不知道的是，你就是那种——别人想起你时会忍不住笑的人。",
+                light:"乐观、机灵、勇敢、善良但不标榜、有一种野生的浪漫。",
+                shadow:"用玩世不恭掩盖孤独、不太会照顾自己、容易被忽视、内心深处渴望归属。",
+                modern:"你是那个在气氛尴尬时第一个讲冷笑话的人，是那个在便利店门口把零钱递给流浪汉然后装作只是系鞋带的人。你看起来什么都不在乎，但你的手机备忘录里可能记着某个朋友随口说的一句话，然后你会在某个毫无预告的日子兑现它。你的房间可能很乱，但你的人际直觉比谁都敏锐。你看人很准，因为街头教了你。你的外表是“无所谓”，但你心里一直在给身边的人默默打分——不是评判，而是记得谁值得。",
+                authorNote:"你唱着歌死在街垒上。子弹穿过你之后，你还在唱。你不知道你影响了多少人。你不知道那些活下来的、比你年长的人，后来提起你的时候会沉默很久。你不知道你的名字被写进了书里，被一百年后的人读到，然后放下书想：这个世界上怎么会有这么亮的孩子。你不是革命的主角，你甚至没有一把像样的枪。但你是街垒上最先唱的那一个。孩子，你是自由的。你没有被抛弃，你是被风吹散的蒲公英里的其中一粒。你落在了街上，但你把整条街都变成了花园。飞吧。唱吧。你从来不是多余的。",
+                closing:"“你不是没人要的孩子。街垒上的每一声枪响，都记得你唱的歌。你是自由的，你是明亮的，哪怕只有一瞬间，你也照亮了一整条街。”"
+            }
+        };
+
+        // ---------- 应用状态与逻辑 ----------
+        const app = document.getElementById('app');
+        let currentPage = 'start';
+        let currentQuestionIndex = 0;
+        let selectedAnswers = new Array(20).fill(null);
+        let scores = {};
+
+        function initScores() {
+            scores = {};
+            for (let key in characters) scores[key] = 0;
+        }
+
+        function calculateScores() {
+            initScores();
+            for (let i = 0; i < questions.length; i++) {
+                const ansIdx = selectedAnswers[i];
+                if (ansIdx !== null) {
+                    const optionScores = questions[i].options[ansIdx].scores;
+                    for (let char in optionScores) {
+                        scores[char] = (scores[char] || 0) + optionScores[char];
+                    }
+                }
+            }
+        }
+
+        function getTopCharacter() {
+            calculateScores();
+            let maxScore = -1;
+            let topChars = [];
+            for (let char in scores) {
+                if (scores[char] > maxScore) {
+                    maxScore = scores[char];
+                    topChars = [char];
+                } else if (scores[char] === maxScore) {
+                    topChars.push(char);
+                }
+            }
+            if (topChars.length === 1) return topChars[0];
+            // 并列处理：第10题(index 9)和第16题(index 15)
+            const tieIndices = [9, 15];
+            for (let ti of tieIndices) {
+                const ansIdx = selectedAnswers[ti];
+                if (ansIdx !== null) {
+                    let bestChar = null, best = -1;
+                    for (let char of topChars) {
+                        const val = questions[ti].options[ansIdx].scores[char] || 0;
+                        if (val > best) { best = val; bestChar = char; }
+                    }
+                    if (bestChar) return bestChar;
+                }
+            }
+            return topChars[Math.floor(Math.random() * topChars.length)];
+        }
+
+        function renderStart() {
+            currentPage = 'start';
+            app.innerHTML = `
+                <div class="start-page">
+                    <div class="icon">🕯️</div>
+                    <h1>你是《悲惨世界》里的谁？</h1>
+                    <p class="desc">20道题，穿越苦难与救赎的巴黎。<br>从主教宅邸到街垒尽头，找到你在雨果笔下对应的那个灵魂。</p>
+                    <button class="btn-start" id="btn-start">开始测试</button>
+                </div>`;
+            document.getElementById('btn-start').addEventListener('click', startQuiz);
+        }
+
+        function startQuiz() {
+            currentPage = 'quiz';
+            currentQuestionIndex = 0;
+            selectedAnswers = new Array(20).fill(null);
+            initScores();
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            const progress = (currentQuestionIndex / questions.length) * 100;
+            const isLast = currentQuestionIndex === questions.length - 1;
+            const hasSelection = selectedAnswers[currentQuestionIndex] !== null;
+
+            let optsHtml = q.options.map((opt, idx) => {
+                const sel = selectedAnswers[currentQuestionIndex] === idx;
+                return `<button class="option-btn${sel ? ' selected' : ''}" data-idx="${idx}">${opt.label}</button>`;
+            }).join('');
+
+            app.innerHTML = `
+                <div class="progress-wrap">
+                    <div class="progress-bar-outer"><div class="progress-bar-inner" style="width:${progress}%"></div></div>
+                    <div class="progress-text">${currentQuestionIndex + 1} / ${questions.length}</div>
+                </div>
+                <div class="question-num">第${q.id}题 · ${q.type}</div>
+                <div class="question-text">${q.text}</div>
+                <div class="options" id="options-container">${optsHtml}</div>
+                <div class="btn-row">
+                    <button class="btn btn-prev" id="btn-prev" ${currentQuestionIndex === 0 ? 'style="visibility:hidden"' : ''}>← 上一题</button>
+                    <button class="btn btn-next" id="btn-next" ${hasSelection ? '' : 'disabled'}>${isLast ? '查看结果' : '下一题 →'}</button>
+                </div>`;
+
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const idx = parseInt(this.dataset.idx);
+                    selectedAnswers[currentQuestionIndex] = idx;
+                    renderQuestion();
+                });
+            });
+
+            document.getElementById('btn-prev').addEventListener('click', () => {
+                if (currentQuestionIndex > 0) { currentQuestionIndex--; renderQuestion(); }
+            });
+
+            document.getElementById('btn-next').addEventListener('click', () => {
+                if (selectedAnswers[currentQuestionIndex] === null) return;
+                if (currentQuestionIndex < questions.length - 1) {
+                    currentQuestionIndex++;
+                    renderQuestion();
+                } else {
+                    showResult();
+                }
+            });
+        }
+
+        function showResult() {
+            currentPage = 'result';
+            const charKey = getTopCharacter();
+            const c = characters[charKey];
+            app.innerHTML = `
+                <div class="result-page">
+                    <div class="result-symbol">${c.symbol}</div>
+                    <div class="result-name">${c.name}</div>
+                    <div class="result-verdict">${c.verdict}</div>
+                    <div class="result-section"><h3>角色象征</h3><p>${c.subtitle}</p></div>
+                    <div class="result-section"><h3>你的画像</h3><p>${c.portrait}</p></div>
+                    <div class="result-section"><h3>光明面</h3><p>${c.light}</p></div>
+                    <div class="result-section"><h3>阴影面</h3><p>${c.shadow}</p></div>
+                    <div class="result-section"><h3>你在现代生活中的样子</h3><p>${c.modern}</p></div>
+                    <div class="result-author-note">${c.authorNote}</div>
+                    <div class="result-closing">${c.closing}</div>
+                    <button class="btn-restart" id="btn-restart">⟳ 重新测试</button>
+                </div>`;
+            document.getElementById('btn-restart').addEventListener('click', renderStart);
+        }
+
+        // 初始化
+        initScores();
+        renderStart();
+    </script>
+</body>
+</html>
